@@ -1,134 +1,36 @@
-"""
-OPERAÇÕES BÁSICAS PARA MANIPULAÇÃO DE GRAFOS
-
-Este módulo é o NÚCLEO do sistema de manipulação de grafos:
-1. Implementa todas as operações CRUD (Create, Read, Update, Delete)
-2. Gerencia posicionamento dos vértices para visualização
-3. Mantém contadores para IDs únicos
-4. Interface unificada para grafos dirigidos e não dirigidos
-
-CLASSES PRINCIPAIS:
-- OperacoesGrafo: Coordena todas as operações com grafos
-
-RESPONSABILIDADES:
-- Inserção e remoção de vértices e arestas
-- Controle de posicionamento visual
-- Geração automática de identificadores
-- Validação de operações
-"""
-
-import numpy as np  # Biblioteca para operações matemáticas e geração de números aleatórios
-from grafo import Grafo  # Importa classe Grafo que implementa estrutura de dados do grafo
+import numpy as np
+from grafo import Grafo
 
 class OperacoesGrafo:
-    """
-    CLASSE PRINCIPAL DE OPERAÇÕES COM GRAFOS
-    
-    Esta classe serve como interface de alto nível para:
-    1. Manipulação de vértices e arestas
-    2. Controle de posicionamento visual
-    3. Geração automática de IDs
-    4. Operações específicas para cada tipo de grafo
-    
-    ATRIBUTOS PRINCIPAIS:
-    - grafo: Instância da estrutura de dados Grafo
-    - posicoes: Dicionário com coordenadas (x,y) de cada vértice
-    - contadores: Para gerar IDs únicos automaticamente
-    """
-    
     def __init__(self, dirigido=False):
-        """
-        INICIALIZAÇÃO DO SISTEMA DE OPERAÇÕES
+        '''Inicializa o sistema de operações.'''
+        self.grafo = Grafo(dirigido=dirigido)
+        self.posicoes = {}
         
-        Args:
-            dirigido (bool): Se True cria grafo dirigido, senão não dirigido
-            
-        CONFIGURAÇÕES INICIAIS:
-        1. Cria instância do grafo base
-        2. Inicializa sistema de posições
-        3. Zera contadores de IDs
-        """
-        self.grafo = Grafo(dirigido=dirigido)  # Cria instância da estrutura de dados do grafo (dirigido ou não dirigido)
-        self.posicoes = {}                     # Dicionário que mapeia vértices para suas coordenadas (x,y) na visualização
-        
-        # CONTADORES PARA IDs ÚNICOS
-        # Essenciais para evitar conflitos de identificação
-        self.contador_vertices = 1  # Contador para gerar IDs únicos de vértices (V1, V2, V3...)
-        self.contador_arestas = 1  # Contador para gerar IDs únicos de arestas (A1, A2, A3...)
+        self.contador_vertices = 1
+        self.contador_arestas = 1
 
     def gerar_posicao_aleatoria(self):
-        """
-        GERAÇÃO DE POSIÇÃO ALEATÓRIA PARA NOVOS VÉRTICES
-        
-        Cria coordenadas dentro dos limites da visualização:
-        - X: entre -4 e 4 (largura da tela)
-        - Y: entre -3 e 3 (altura da tela)
-        
-        Returns:
-            tuple: (x, y) coordenadas aleatórias
-            
-        IMPORTANTE: Limites baseados na configuração visual do sistema
-        """
-        x = np.random.uniform(-4, 4)  # Gera coordenada X aleatória dentro dos limites horizontais da visualização
-        y = np.random.uniform(-3, 3)  # Gera coordenada Y aleatória dentro dos limites verticais da visualização
-        return (x, y)  # Retorna tupla com as coordenadas geradas
+        '''Gera coordenadas aleatórias dentro dos limites da visualização.'''
+        x = np.random.uniform(-4, 4)
+        y = np.random.uniform(-3, 3)
+        return (x, y)
 
     def inserir_vertice(self, rotulo=None):
-        """
-        INSERÇÃO DE VÉRTICE NO GRAFO
+        '''Insere um vértice no grafo.'''
+        if rotulo is None:
+            rotulo = f"V{self.contador_vertices}"
+            self.contador_vertices += 1
         
-        Operação fundamental que:
-        1. Cria o vértice na estrutura de dados
-        2. Atribui posição visual
-        3. Gera ID automático se necessário
-        4. Atualiza contadores
-        
-        Args:
-            rotulo (str, optional): Nome do vértice. Se None, gera automaticamente.
+        if rotulo in self.grafo.vertices:
+            return False
             
-        Returns:
-            bool: True se inserido com sucesso, False caso contrário.
-            
-        PROCESSO:
-        1. Gera rótulo automático se não fornecido (V1, V2, V3...)
-        2. Verifica se vértice já existe (evita duplicatas)
-        3. Adiciona à estrutura de dados
-        4. Atribui posição visual aleatória
-        5. Atualiza contador para próximos vértices
-        """
-        # GERAÇÃO AUTOMÁTICA DE RÓTULO
-        if rotulo is None:  # Se não foi fornecido um rótulo específico
-            rotulo = f"V{self.contador_vertices}"  # Gera rótulo automático (V1, V2, V3...)
-            self.contador_vertices += 1  # Incrementa contador para próximo vértice
-        
-        # VALIDAÇÃO: Impede vértices duplicados
-        if rotulo in self.grafo.vertices:  # Verifica se vértice já existe no grafo
-            return False  # Retorna False indicando falha na inserção
-            
-        # CRIAÇÃO DO VÉRTICE
-        self.grafo.adicionar_vertice(rotulo)                    # Adiciona vértice à estrutura de dados do grafo
-        self.posicoes[rotulo] = self.gerar_posicao_aleatoria()  # Atribui posição aleatória para visualização
-        return True  # Retorna True indicando sucesso na inserção
+        self.grafo.adicionar_vertice(rotulo)
+        self.posicoes[rotulo] = self.gerar_posicao_aleatoria()
+        return True
 
     def inserir_aresta(self, v, w, peso=1, id_aresta=None):
-        """
-        INSERÇÃO DE ARESTA/ARCO ENTRE VÉRTICES
-        
-        Operação crucial que conecta vértices:
-        1. Valida existência dos vértices
-        2. Gera ID único para a aresta
-        3. Adiciona conexão na estrutura de dados
-        4. Atualiza contadores
-        
-        Args:
-            v (str): Vértice origem
-            w (str): Vértice destino
-            peso (float, optional): Peso da aresta. Default é 1.
-            id_aresta (str, optional): Identificador da aresta. Se None, gera automaticamente.
-            
-        Returns:
-            bool: True se inserida com sucesso, False caso contrário.
-        """
+        '''Insere uma aresta no grafo.'''
         if v not in self.grafo.vertices or w not in self.grafo.vertices:
             return False
 
@@ -148,15 +50,6 @@ class OperacoesGrafo:
         return True
 
     def remover_vertice(self, v):
-        """
-        Remove o vértice v e todas as suas ligações.
-        
-        Args:
-            v (str): Nome do vértice a ser removido
-            
-        Returns:
-            bool: True se removido com sucesso, False caso contrário.
-        """
         if v not in self.grafo.vertices:
             return False
             
@@ -166,108 +59,19 @@ class OperacoesGrafo:
         return True
 
     def remover_aresta(self, id_aresta):
-        """
-        Remove a ligação (aresta/arco) pelo seu identificador.
-        
-        Args:
-            id_aresta (str): Identificador da aresta a ser removida
-            
-        Returns:
-            bool: True se removida com sucesso, False caso contrário.
-        """
         if id_aresta not in self.grafo.arestas:
             return False
             
         self.grafo.remover_aresta(id_aresta)
         return True
 
-    def limpar_grafo(self):
-        """
-        Remove todos os vértices e arestas do grafo.
-        """
-        dirigido_atual = self.grafo.dirigido
-        self.grafo = Grafo(dirigido=dirigido_atual)
-        self.posicoes = {}
-        self.contador_vertices = 1
-        self.contador_arestas = 1
-
-    def obter_informacoes(self):
-        """
-        Retorna informações detalhadas sobre o grafo.
-        
-        Returns:
-            str: String formatada com informações do grafo
-        """
-        info = str(self.grafo)
-        info += f"\nLista de Adjacência:\n"
-        for v in sorted(self.grafo.vertices):
-            vizinhos = self.grafo.vizinhos(v)
-            info += f"  {v}: {vizinhos}\n"
-        return info
-
-    def obter_vertices_disponiveis(self):
-        """
-        Retorna lista ordenada de vértices disponíveis.
-        
-        Returns:
-            list: Lista de vértices ordenada
-        """
-        return sorted(list(self.grafo.vertices))
-
-    def obter_arestas_disponiveis(self):
-        """
-        Retorna lista de informações das arestas disponíveis.
-        
-        Returns:
-            list: Lista de strings com informações das arestas
-        """
-        arestas_info = []
-        for id_aresta in self.grafo.arestas.keys():
-            v, w, peso = self.grafo.arestas[id_aresta]
-            arestas_info.append(f"{id_aresta}: {v} <-> {w} (peso: {peso})")
-        return arestas_info
-
-    def existe_vertice(self, vertice):
-        """
-        Verifica se um vértice existe no grafo.
-        
-        Args:
-            vertice (str): Nome do vértice
-            
-        Returns:
-            bool: True se existe, False caso contrário
-        """
-        return vertice in self.grafo.vertices
-
-    def existe_aresta(self, id_aresta):
-        """
-        Verifica se uma aresta existe no grafo.
-        
-        Args:
-            id_aresta (str): Identificador da aresta
-            
-        Returns:
-            bool: True se existe, False caso contrário
-        """
-        return id_aresta in self.grafo.arestas
-
     def contar_vertices(self):
-        """Retorna o número de vértices no grafo"""
         return len(self.grafo.vertices)
 
     def contar_arestas(self):
-        """Retorna o número de arestas no grafo"""
         return len(self.grafo.arestas)
 
-    def esta_vazio(self):
-        """Verifica se o grafo está vazio (sem vértices)"""
-        return len(self.grafo.vertices) == 0
-
     def limpar_grafo(self):
-        """
-        Limpa todo o grafo, removendo todos os vértices e arestas,
-        mas mantendo o tipo (dirigido ou não dirigido).
-        """
         dirigido = self.grafo.dirigido
         self.grafo = Grafo(dirigido=dirigido)
         self.posicoes = {}
@@ -275,16 +79,6 @@ class OperacoesGrafo:
         self.contador_arestas = 1
 
     def aresta_existe_entre_vertices(self, v1, v2):
-        """
-        Verifica se já existe uma aresta entre dois vértices.
-        
-        Args:
-            v1 (str): Primeiro vértice
-            v2 (str): Segundo vértice
-            
-        Returns:
-            tuple: (bool, str) - (True/False se existe, ID da aresta se existir)
-        """
         for id_aresta, (v, w, peso) in self.grafo.arestas.items():
             # Para grafos não dirigidos, A-B é igual a B-A
             if not self.grafo.dirigido:
@@ -295,3 +89,171 @@ class OperacoesGrafo:
                 if v == v1 and w == v2:
                     return True, id_aresta
         return False, None
+    
+    def adicionar_vertice_com_posicao(self, nome_vertice):
+        '''Adiciona vértice com validação'''
+        if not nome_vertice or not nome_vertice.strip():
+            return False, "Nome do vértice não pode estar vazio!"
+        
+        nome_vertice = nome_vertice.strip()
+        
+        if nome_vertice in self.grafo.vertices:
+            return False, f"Vértice '{nome_vertice}' já existe!"
+        
+        # Adiciona o vértice
+        sucesso = self.inserir_vertice(nome_vertice)
+        if not sucesso:
+            return False, f"Erro ao inserir vértice '{nome_vertice}'!"
+        
+        # Posicionamento aleatório em área visível
+        x = np.random.uniform(-3, 3)
+        y = np.random.uniform(-2, 2)
+        self.posicoes[nome_vertice] = (x, y)
+        
+        return True, f"Vértice '{nome_vertice}' adicionado com sucesso!"
+
+    def adicionar_aresta_com_validacao(self, origem, destino, peso):
+        '''Adiciona aresta com validação completa.'''
+        # Validações básicas
+        if not origem or not destino:
+            return False, "Origem e destino são obrigatórios!"
+        
+        origem = origem.strip()
+        destino = destino.strip()
+        
+        if origem not in self.grafo.vertices:
+            return False, f"Vértice de origem '{origem}' não existe!"
+        
+        if destino not in self.grafo.vertices:
+            return False, f"Vértice de destino '{destino}' não existe!"
+        
+        if origem == destino:
+            return False, "Origem e destino não podem ser iguais!"
+        
+        # Verifica se aresta já existe
+        existe, _ = self.aresta_existe_entre_vertices(origem, destino)
+        if existe:
+            tipo_aresta = "arco" if self.grafo.dirigido else "aresta"
+            return False, f"{tipo_aresta.title()} entre '{origem}' e '{destino}' já existe!"
+        
+        # Valida peso
+        try:
+            peso = int(peso)
+        except (ValueError, TypeError):
+            return False, "Peso deve ser um número inteiro!"
+        
+        # Adiciona a aresta
+        sucesso = self.inserir_aresta(origem, destino, peso)
+        if not sucesso:
+            return False, f"Erro ao inserir aresta entre '{origem}' e '{destino}'!"
+        
+        tipo_aresta = "arco" if self.grafo.dirigido else "aresta"
+        return True, f"{tipo_aresta.title()} {origem} → {destino} (peso {peso}) adicionada com sucesso!"
+
+    def remover_vertice_com_validacao(self, nome_vertice):
+        '''Remove vértice com validação.'''
+        if not nome_vertice or not nome_vertice.strip():
+            return False, "Nome do vértice não pode estar vazio!"
+        
+        nome_vertice = nome_vertice.strip()
+        
+        if nome_vertice not in self.grafo.vertices:
+            return False, f"Vértice '{nome_vertice}' não existe!"
+        
+        # Conta arestas conectadas antes de remover
+        arestas_conectadas = 0
+        for v, w, _ in self.grafo.arestas.values():
+            if v == nome_vertice or w == nome_vertice:
+                arestas_conectadas += 1
+        
+        sucesso = self.remover_vertice(nome_vertice)
+        if not sucesso:
+            return False, f"Erro ao remover vértice '{nome_vertice}'!"
+        
+        mensagem = f"Vértice '{nome_vertice}' removido com sucesso!"
+        if arestas_conectadas > 0:
+            tipo_aresta = "arcos" if self.grafo.dirigido else "arestas"
+            mensagem += f" ({arestas_conectadas} {tipo_aresta} conectadas também foram removidas)"
+        
+        return True, mensagem
+
+    def remover_aresta_com_validacao(self, id_aresta):
+        '''Remove aresta com validação.'''
+        if not id_aresta or not id_aresta.strip():
+            return False, "ID da aresta não pode estar vazio!", {}
+        
+        id_aresta = id_aresta.strip()
+        
+        if id_aresta not in self.grafo.arestas:
+            return False, f"Aresta '{id_aresta}' não existe!", {}
+        
+        # Guarda informações da aresta antes de remover
+        origem, destino, peso = self.grafo.arestas[id_aresta]
+        info_aresta = {
+            'id': id_aresta,
+            'origem': origem,
+            'destino': destino,
+            'peso': peso
+        }
+        
+        sucesso = self.remover_aresta(id_aresta)
+        if not sucesso:
+            return False, f"Erro ao remover aresta '{id_aresta}'!", {}
+        
+        tipo_aresta = "arco" if self.grafo.dirigido else "aresta"
+        mensagem = f"{tipo_aresta.title()} '{id_aresta}' ({origem} → {destino}) removida com sucesso!"
+        
+        return True, mensagem, info_aresta
+
+    def limpar_grafo_completo(self):
+        '''Limpa todo o grafo com estatísticas.'''
+        vertices_removidos = len(self.grafo.vertices)
+        arestas_removidas = len(self.grafo.arestas)
+        
+        if vertices_removidos == 0:
+            return False, "O grafo já está vazio!"
+        
+        self.limpar_grafo()
+        
+        tipo_aresta = "arcos" if self.grafo.dirigido else "arestas"
+        mensagem = f"Grafo limpo com sucesso! Removidos: {vertices_removidos} vértices e {arestas_removidas} {tipo_aresta}"
+        
+        return True, mensagem
+
+    def obter_lista_vertices_ordenada(self):
+        '''Retorna lista ordenada de vértices.'''
+        return sorted(list(self.grafo.vertices))
+
+    def obter_lista_arestas_formatada(self):
+        '''Retorna lista formatada de arestas para exibição.'''
+        arestas_info = []
+        for id_aresta, (origem, destino, peso) in self.grafo.arestas.items():
+            if self.grafo.dirigido:
+                arestas_info.append(f"{id_aresta}: {origem} → {destino} (peso: {peso})")
+            else:
+                arestas_info.append(f"{id_aresta}: {origem} ↔ {destino} (peso: {peso})")
+        return arestas_info
+
+    def obter_informacoes_completas(self):
+        '''Retorna informações completas do grafo para exibição.'''
+        tipo_grafo = "Dirigido" if self.grafo.dirigido else "Não Dirigido"
+        tipo_aresta = "Arcos" if self.grafo.dirigido else "Arestas"
+        
+        info = f"INFORMAÇÕES DO GRAFO {tipo_grafo.upper()}:\n\n"
+        info += f"Vértices: {len(self.grafo.vertices)}\n"
+        info += f"{tipo_aresta}: {len(self.grafo.arestas)}\n\n"
+        
+        info += f"Lista de Vértices:\n"
+        if self.grafo.vertices:
+            info += f"{', '.join(sorted(self.grafo.vertices))}\n\n"
+        else:
+            info += "Nenhum vértice\n\n"
+        
+        info += f"Lista de {tipo_aresta}:\n"
+        if self.grafo.arestas:
+            for linha in self.obter_lista_arestas_formatada():
+                info += f"• {linha}\n"
+        else:
+            info += f"Nenhum {tipo_aresta.lower()}\n"
+        
+        return info
