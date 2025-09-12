@@ -167,13 +167,11 @@ class SistemaUnificadoGrafos:
     def criar_controles(self):
         
         self.criar_botoes_algoritmos()  # Cria botões específicos para o tipo atual (dirigido/não-dirigido)
-        # Posicionado no canto superior direito para fácil acesso
-        ax_tipo = plt.axes([0.75, 0.06, 0.12, 0.05])                       # Define área do botão
-        tipo_texto = "→ Dirigido" if not self.operacoes.grafo.dirigido else "→ Não Dirigido"  # Texto dinâmico
-        self.btn_tipo = Button(ax_tipo, tipo_texto)                         # Cria botão com texto apropriado
-        self.btn_tipo.on_clicked(self.alternar_tipo_grafo)                  # Conecta ação de alternância
+        ax_tipo = plt.axes([0.75, 0.06, 0.12, 0.05])
+        tipo_texto = "→ Dirigido" if not self.operacoes.grafo.dirigido else "→ Não Dirigido"
+        self.btn_tipo = Button(ax_tipo, tipo_texto)
+        self.btn_tipo.on_clicked(self.alternar_tipo_grafo)
 
-        # Layout horizontal com botões de manipulação básica do grafo
         ax_add_vertice = plt.axes([0.02, 0.12, 0.09, 0.05])
         ax_add_aresta = plt.axes([0.12, 0.12, 0.09, 0.05])
         ax_rem_vertice = plt.axes([0.22, 0.12, 0.09, 0.05])
@@ -197,13 +195,12 @@ class SistemaUnificadoGrafos:
         self.btn_limpar.on_clicked(self.limpar_grafo)
         self.btn_info.on_clicked(self.mostrar_info)
 
-        # Estes controles permitem navegação detalhada durante execução de algoritmos
         ax_resetar = plt.axes([0.02, 0.06, 0.08, 0.05])
         ax_anterior = plt.axes([0.11, 0.06, 0.08, 0.05])
         ax_proximo = plt.axes([0.20, 0.06, 0.08, 0.05])
         ax_final = plt.axes([0.29, 0.06, 0.08, 0.05])
         
-        # Criação dos botões com labels intuitivos
+        # Criação dos botões
         self.btn_resetar = Button(ax_resetar, 'Resetar')
         self.btn_anterior = Button(ax_anterior, '← Anterior')
         self.btn_proximo = Button(ax_proximo, 'Próximo →')
@@ -217,7 +214,7 @@ class SistemaUnificadoGrafos:
 
     def criar_botoes_algoritmos(self):
         
-        # LIMPEZA DE BOTÕES ANTIGOS: Essencial para alternância de tipos
+        # Limpeza de botões
         botoes_para_remover = ['btn_prim', 'btn_bfs', 'btn_dfs', 'btn_roy_passo']
         
         # Remove todos os botões de algoritmos existentes para evitar sobreposição
@@ -235,24 +232,24 @@ class SistemaUnificadoGrafos:
         self.fig.canvas.draw()
         
         if self.operacoes.grafo.dirigido:
-            # INTERFACE PARA GRAFO DIRIGIDO
+            # Interface para grafo dirigido
             ax_bfs = plt.axes([0.75, 0.12, 0.08, 0.05])
             ax_dfs = plt.axes([0.84, 0.12, 0.08, 0.05])
             ax_roy_passo = plt.axes([0.93, 0.12, 0.06, 0.05])
-            
-            # CRIAÇÃO DOS BOTÕES
+
+            # Criação dos botões
             self.btn_bfs = Button(ax_bfs, 'BFS')
             self.btn_dfs = Button(ax_dfs, 'DFS')
             self.btn_roy_passo = Button(ax_roy_passo, 'Roy')
             
-            # Lambda permite passar parâmetro específico ('bfs'/'dfs') ao callback do botão
+            # Lambda permite passar parâmetro específico ('bfs'/'dfs') ao callback do botão pois ele espera um event
             self.btn_bfs.on_clicked(lambda event: self.carregar_algoritmo('bfs'))
             self.btn_dfs.on_clicked(lambda event: self.carregar_algoritmo('dfs'))
             # Roy não precisa de lambda - assinatura já é compatível com callback (aceita event)
             self.btn_roy_passo.on_clicked(self.iniciar_roy_passo_a_passo)
                 
         else:
-            # INTERFACE PARA GRAFO NÂO DIRIGIDO
+            # Interface para grafo não dirigido
             ax_prim = plt.axes([0.75, 0.12, 0.08, 0.05])
             ax_bfs = plt.axes([0.84, 0.12, 0.08, 0.05])
             ax_dfs = plt.axes([0.93, 0.12, 0.06, 0.05])
@@ -280,13 +277,11 @@ class SistemaUnificadoGrafos:
         if estado_novo and estado_novo.get('vertices') and len(estado_novo['vertices']) > 0:
             self.carregar_estado_salvo()
         elif not estado_novo.get('inicializado', False):
-            # Só cria exemplo se nunca foi inicializado (primeira vez)
             self.criar_grafo_exemplo()
             self.salvar_estado_atual()  # Salva o exemplo para futuras alternâncias
         
         self.resetar_tudo()
         
-        # Atualiza o texto do botão para refletir a próxima ação possível
         tipo_texto = "→ Dirigido" if not dirigido_novo else "→ Não Dirigido"
         self.btn_tipo.label.set_text(tipo_texto)
         
@@ -776,7 +771,7 @@ class SistemaUnificadoGrafos:
             self.visualizar_roy(destacar_node)
 
         elif self.tipo_algoritmo and self.passo_atual >= 0 and self.historico_passos:
-            # ALGORITMO ATIVO COM NAVEGAÇÃO TRADICIONAL
+            # Algoritmo carregado e em andamento
             if self.passo_atual < len(self.historico_passos) - 1:
                 passo = self.historico_passos[self.passo_atual]         # Pega dados do passo atual
                 self.visualizar_passo_tradicional(passo, destacar_node) # Visualiza com cores específicas
@@ -786,10 +781,10 @@ class SistemaUnificadoGrafos:
                 self.visualizar_estado_final(destacar_node)
                 
         elif self.tipo_algoritmo and self.passo_atual == -1:
-            # ALGORITMO CARREGADO MAS NO ESTADO INICIAL
+            # Algoritmo carregado mas não iniciado
             self.visualizar_estado_inicial(destacar_node)
         else:
-            # NENHUM ALGORITMO ATIVO apenas o grafo base sem algoritmos
+            # Nenhum algoritmo ativo apenas o grafo base sem algoritmos
             self.visualizar_grafo_inicial(destacar_node)
 
         self.fig.canvas.draw()              # Atualiza a tela com as mudanças visuais
@@ -799,7 +794,7 @@ class SistemaUnificadoGrafos:
         x0, y0 = self.operacoes.posicoes[v]
         x1, y1 = self.operacoes.posicoes[w]
         
-        # OTIMIZAÇÃO: Se a lista de arestas não foi fornecida como parâmetro,
+        # Se a lista de arestas não foi fornecida como parâmetro,
         # busca todas as arestas do grafo (necessário para detectar arestas bidirecionais)
         if todas_arestas is None:
             todas_arestas = list(self.operacoes.grafo.get_arestas())
