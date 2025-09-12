@@ -59,14 +59,16 @@ class SistemaUnificadoGrafos:
             'arestas': {},
             'adjacencia': {},
             'posicoes': {},
-            'contador_arestas': 1
+            'contador_arestas': 1,
+            'inicializado': False
         }
         self.estado_dirigido = {
             'vertices': set(),
             'arestas': {},
             'adjacencia': {},
             'posicoes': {},
-            'contador_arestas': 1
+            'contador_arestas': 1,
+            'inicializado': False
         }
         
         # Configuração Tkinter para dialogs
@@ -274,9 +276,11 @@ class SistemaUnificadoGrafos:
         # Verifica se já existe um grafo salvo para o novo tipo
         estado_novo = self.estado_dirigido if dirigido_novo else self.estado_nao_dirigido
         
-        if estado_novo and estado_novo.get('vertices'):
+        # Verifica se o estado tem vértices (não vazio)
+        if estado_novo and estado_novo.get('vertices') and len(estado_novo['vertices']) > 0:
             self.carregar_estado_salvo()
-        else:
+        elif not estado_novo.get('inicializado', False):
+            # Só cria exemplo se nunca foi inicializado (primeira vez)
             self.criar_grafo_exemplo()
             self.salvar_estado_atual()  # Salva o exemplo para futuras alternâncias
         
@@ -1352,7 +1356,8 @@ class SistemaUnificadoGrafos:
                 'arestas': self.operacoes.grafo.arestas.copy(),
                 'adjacencia': {v: adj.copy() for v, adj in self.operacoes.grafo.adjacencia.items()},
                 'posicoes': self.operacoes.posicoes.copy(),
-                'contador_arestas': self.operacoes.contador_arestas
+                'contador_arestas': self.operacoes.contador_arestas,
+                'inicializado': True
             }
         else:
             self.estado_nao_dirigido = {
@@ -1360,7 +1365,8 @@ class SistemaUnificadoGrafos:
                 'arestas': self.operacoes.grafo.arestas.copy(),
                 'adjacencia': {v: adj.copy() for v, adj in self.operacoes.grafo.adjacencia.items()},
                 'posicoes': self.operacoes.posicoes.copy(),
-                'contador_arestas': self.operacoes.contador_arestas
+                'contador_arestas': self.operacoes.contador_arestas,
+                'inicializado': True
             }
 
     def carregar_estado_salvo(self):
@@ -1562,12 +1568,12 @@ class SistemaUnificadoGrafos:
     def limpar_grafo(self, event):
         '''Interface para limpeza do grafo - APENAS UI.'''
         try:
-            sucesso, mensagem = self.operacoes.limpar_grafo_completo()
-            
-            if not sucesso:
-                self.mostrar_aviso(mensagem)
+            # Primeiro verifica se o grafo não está vazio
+            if not self.operacoes.grafo.vertices and not self.operacoes.grafo.arestas:
+                self.mostrar_aviso("O grafo já está vazio!")
                 return
             
+            # Pede confirmação antes de limpar
             if not self.confirmar_acao(
                 "Deseja realmente limpar todo o grafo?\n\n"
                 "Esta ação removerá todos os vértices e arestas.",
@@ -1575,11 +1581,16 @@ class SistemaUnificadoGrafos:
             ):
                 return
             
-            self.operacoes.limpar_grafo()
-            self.resetar_tudo()
-            self.atualizar_visualizacao()
-            self.salvar_estado_atual()
-            self.mostrar_sucesso(mensagem)
+            # Realiza a limpeza
+            sucesso, mensagem = self.operacoes.limpar_grafo_completo()
+            
+            if sucesso:
+                self.resetar_tudo()
+                self.atualizar_visualizacao()
+                self.salvar_estado_atual()  # Salva o estado limpo no backup
+                self.mostrar_sucesso(mensagem)
+            else:
+                self.mostrar_erro(mensagem)
             
         except Exception as e:
             self.mostrar_erro(f"Erro inesperado ao limpar grafo: {e}")
